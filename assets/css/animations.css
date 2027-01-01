@@ -1,0 +1,348 @@
+/* =========================================================
+   Extra motion for the invitation page.
+   Entrance reveals reuse the template's existing WOW.js +
+   animate.css setup (via "wow" classes in the HTML); this
+   file adds the custom keyframes and hover/idle motion that
+   animate.css doesn't cover.
+   ========================================================= */
+
+/* ---------- shared keyframes ---------- */
+@keyframes gentle-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+@keyframes gentle-pulse {
+    0%, 100% { box-shadow: 0 0 0 rgba(109, 35, 35, 0); }
+    50% { box-shadow: 0 0 18px rgba(109, 35, 35, .25); }
+}
+
+@keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    25% { transform: scale(1.1); }
+    40% { transform: scale(0.97); }
+    60% { transform: scale(1.06); }
+}
+
+@keyframes shimmer {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+}
+
+/* ---------- Bismillah bar ---------- */
+.bismillah-bar p:first-child {
+    background: linear-gradient(100deg, #6D2323 20%, #b5742f 40%, #6D2323 60%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 6s linear infinite;
+}
+
+/* ---------- hero ---------- */
+.wpo-hero-img img {
+    transition: transform .6s ease;
+}
+.wpo-hero-img:hover img {
+    transform: scale(1.02);
+}
+
+.rtl-static-hero #clock2 > div {
+    transition: transform .3s ease;
+    animation: gentle-pulse 3s ease-in-out infinite;
+    border-radius: 10px;
+}
+.rtl-static-hero #clock2 > div:hover {
+    transform: translateY(-4px);
+}
+
+/* ---------- couple section ---------- */
+.wpo-couple-section-s6 .couple-img img {
+    transition: transform .5s ease, box-shadow .5s ease;
+}
+.wpo-couple-section-s6 .couple-img:hover img {
+    transform: scale(1.04);
+    box-shadow: 0 14px 30px rgba(109, 35, 35, .2);
+}
+
+.wpo-couple-section-s6 .middle-love-pic img {
+    animation: heartbeat 2.4s ease-in-out infinite;
+}
+
+/* ---------- event cards ---------- */
+.wpo-event-section-s4 .wpo-event-item {
+    transition: transform .4s ease, box-shadow .4s ease;
+}
+.wpo-event-section-s4 .wpo-event-item:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 18px 36px rgba(109, 35, 35, .18);
+}
+
+/* ---------- section titles ---------- */
+.wpo-section-title h2::after,
+.wpo-section-title h2::before {
+    transition: width .6s ease;
+}
+
+/* ---------- buttons / controls ---------- */
+#music-toggle {
+    animation: gentle-pulse 3.5s ease-in-out infinite;
+}
+#music-toggle:hover {
+    transform: scale(1.08);
+}
+
+.back-to-top:hover {
+    transform: translateY(-3px);
+}
+
+/* ---------- invitation cover ---------- */
+/* Palette matched to the rest of the page: plain white background,
+   maroon (#6D2323) / plum (#6A1E55) / grey (#525252) text — the same
+   colors already used in the header, hero and couple section. */
+@keyframes cover-reveal {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes cover-blob-drift {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(16px, -12px) scale(1.06); }
+}
+
+#invite-cover {
+    position: fixed;
+    inset: 0;
+    /* Must outrank .wpo-site-header's z-index: 99999 (set in the mobile
+       media query in assets/sass/style.css) — on a z-index tie the later
+       element in the DOM wins, which let the real header paint over the
+       cover on narrow viewports once its entrance animation revealed it. */
+    z-index: 9999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: radial-gradient(circle at 28% 22%, #fdf5f0 0%, #ffffff 55%);
+    /* Slides fully away instead of fading in place, so it never sits
+       semi-transparent over the page behind it (which looked like
+       overlapping text while it was mid-transition). Visibility only
+       flips once the slide has finished, so it leaves the accessibility
+       tree cleanly without being animated itself. */
+    transition: transform .6s ease, visibility 0s .6s;
+}
+#invite-cover.is-closed {
+    transform: translateY(-100%);
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* soft, blurred accent shapes drifting gently behind the card */
+.invite-cover-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+.invite-cover-bg::before,
+.invite-cover-bg::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: .28;
+    animation: cover-blob-drift 9s ease-in-out infinite;
+}
+.invite-cover-bg::before {
+    width: 280px;
+    height: 280px;
+    top: -70px;
+    left: -70px;
+    background: #6A1E55;
+}
+.invite-cover-bg::after {
+    width: 320px;
+    height: 320px;
+    bottom: -90px;
+    right: -70px;
+    background: #6D2323;
+    animation-delay: 2s;
+}
+
+.invite-cover-inner {
+    position: relative;
+    text-align: center;
+    padding: 52px 40px;
+    width: calc(100% - 48px);
+    max-width: 440px;
+    background: rgba(255, 255, 255, .72);
+    border: 1px solid rgba(181, 116, 47, .3);
+    border-radius: 20px;
+    box-shadow: 0 30px 70px rgba(109, 35, 35, .14);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+/* delicate corner flourishes, echoing a frame/card look */
+.invite-cover-inner::before,
+.invite-cover-inner::after {
+    content: '';
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    border: 2px solid #b5742f;
+    opacity: .55;
+}
+.invite-cover-inner::before {
+    top: 12px;
+    left: 12px;
+    border-right: none;
+    border-bottom: none;
+    border-top-left-radius: 8px;
+}
+.invite-cover-inner::after {
+    bottom: 12px;
+    right: 12px;
+    border-left: none;
+    border-top: none;
+    border-bottom-right-radius: 8px;
+}
+
+.invite-cover-bismillah {
+    font-family: 'Noto Kufi Arabic', serif;
+    font-size: 24px;
+    color: #6D2323;
+    margin-bottom: 10px;
+    background: linear-gradient(100deg, #6D2323 20%, #b5742f 40%, #6D2323 60%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    opacity: 0;
+    animation: shimmer 6s linear infinite, cover-reveal .7s ease .15s forwards;
+}
+
+.invite-cover-label {
+    font-family: 'Jost', sans-serif;
+    font-size: 15px;
+    letter-spacing: .5px;
+    color: #525252;
+    margin-bottom: 0;
+    opacity: 0;
+    animation: cover-reveal .7s ease .3s forwards;
+}
+
+.invite-cover-divider {
+    font-size: 13px;
+    color: #b5742f;
+    letter-spacing: 10px;
+    margin: 16px -10px;
+    opacity: 0;
+    animation: cover-reveal .7s ease .45s forwards;
+}
+.invite-cover-divider::before {
+    content: '\2726 \2726 \2726';
+}
+
+.invite-cover-names {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-family: 'Tangerine', serif;
+    font-weight: 700;
+    font-size: 58px;
+    color: #6A1E55;
+    margin: 0;
+    line-height: 1.15;
+    opacity: 0;
+    animation: cover-reveal .7s ease .6s forwards;
+}
+.invite-cover-name {
+    display: block;
+}
+/* A small, plainly-typeset connector flanked by hairlines, set apart from
+   the cursive names above and below it, so the two names read as clearly
+   separate people instead of one run-on line of text. */
+.invite-cover-amp {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-family: 'Jost', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 3px;
+    color: #b5742f;
+    margin: 4px 0;
+}
+.invite-cover-amp::before,
+.invite-cover-amp::after {
+    content: '';
+    width: 26px;
+    height: 1px;
+    background: #b5742f;
+    opacity: .6;
+}
+
+.invite-cover-date {
+    font-family: 'Jost', sans-serif;
+    color: #525252;
+    letter-spacing: .5px;
+    margin: 0 0 30px;
+    opacity: 0;
+    animation: cover-reveal .7s ease .9s forwards;
+}
+
+#open-invite-btn {
+    font-family: 'Jost', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #fff;
+    background: #6D2323;
+    border: none;
+    border-radius: 50px;
+    padding: 15px 42px;
+    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(109, 35, 35, .3);
+    transition: background .3s ease, transform .3s ease, box-shadow .3s ease;
+    opacity: 0;
+    animation: cover-reveal .7s ease 1.05s forwards, gentle-pulse 3s ease-in-out 1.8s infinite;
+}
+#open-invite-btn i {
+    margin-right: 8px;
+}
+#open-invite-btn:hover {
+    background: #6A1E55;
+    transform: translateY(-3px);
+    box-shadow: 0 14px 32px rgba(109, 35, 35, .38);
+}
+
+@media (max-width: 420px) {
+    .invite-cover-inner {
+        padding: 40px 24px;
+    }
+    .invite-cover-names {
+        font-size: 46px;
+    }
+    .invite-cover-amp {
+        font-size: 12px;
+        gap: 8px;
+    }
+    .invite-cover-amp::before,
+    .invite-cover-amp::after {
+        width: 18px;
+    }
+    .invite-cover-bg::before,
+    .invite-cover-bg::after {
+        width: 200px;
+        height: 200px;
+    }
+}
+
+/* ---------- motion preference ---------- */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+    }
+}

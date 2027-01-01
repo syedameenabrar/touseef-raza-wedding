@@ -285,6 +285,39 @@
 
 
     /*------------------------------------------
+        = INVITATION COVER
+    -------------------------------------------*/
+    function initInviteCover() {
+        var cover = document.getElementById('invite-cover');
+        var openBtn = document.getElementById('open-invite-btn');
+
+        if (!cover || !openBtn) {
+            autoScrollOnLoad();
+            return;
+        }
+
+        // Hold the invitation closed (and the page still) until the guest opens it.
+        if ('scrollRestoration' in history) {
+            history.scrollRestoration = 'manual';
+        }
+        window.scrollTo(0, 0);
+        document.documentElement.style.overflow = 'hidden';
+        document.body.style.overflow = 'hidden';
+
+        function openInvitation() {
+            cover.classList.add('is-closed');
+            document.documentElement.style.overflow = '';
+            document.body.style.overflow = '';
+            window.scrollTo(0, 0); // always start the reveal from the very top of the page
+            openBtn.removeEventListener('click', openInvitation);
+            autoScrollOnLoad();
+        }
+
+        openBtn.addEventListener('click', openInvitation);
+    }
+
+
+    /*------------------------------------------
         = AUTO SCROLL AFTER LOAD
     -------------------------------------------*/
     function autoScrollOnLoad() {
@@ -295,7 +328,7 @@
 
         var rafId = null;
         var resumeTimer = null;
-        var totalDuration = 18000; // slow, leisurely pace across the full page
+        var totalDuration = 45000; // slow, leisurely pace across the full page
         var initialDistance = document.documentElement.scrollHeight - window.innerHeight;
         var speed = initialDistance > 0 ? initialDistance / totalDuration : 0; // px per ms, kept constant so resumes feel continuous
 
@@ -351,6 +384,70 @@
         });
 
         setTimeout(startAutoScroll, 3000);
+    }
+
+
+    /*------------------------------------------
+        = BACKGROUND MUSIC
+    -------------------------------------------*/
+    function backgroundMusic() {
+        var audio = document.getElementById('bg-music');
+        var toggleBtn = document.getElementById('music-toggle');
+        var hint = document.getElementById('music-hint');
+
+        if (!audio || !toggleBtn) {
+            return;
+        }
+
+        audio.volume = 0.22; // soft, unobtrusive background level
+
+        function updateIcon() {
+            toggleBtn.innerHTML = audio.paused ?
+                '<i class="fa fa-volume-off"></i>' :
+                '<i class="fa fa-volume-up"></i>';
+
+            if (hint && !audio.paused) {
+                hint.style.display = 'none';
+            }
+        }
+
+        function startOnFirstGesture() {
+            audio.play().then(updateIcon).catch(function() {});
+        }
+
+        var gestureEvents = ["click", "touchstart", "keydown"];
+
+        function armGestureFallback() {
+            if (hint) {
+                hint.style.display = 'block';
+            }
+
+            gestureEvents.forEach(function(evt) {
+                document.addEventListener(evt, startOnFirstGesture, { once: true, passive: true });
+            });
+        }
+
+        var playPromise = audio.play();
+        if (playPromise !== undefined) {
+            playPromise.then(updateIcon).catch(armGestureFallback);
+        } else {
+            armGestureFallback();
+        }
+
+        toggleBtn.addEventListener('click', function() {
+            gestureEvents.forEach(function(evt) {
+                document.removeEventListener(evt, startOnFirstGesture);
+            });
+
+            if (audio.paused) {
+                audio.play().then(updateIcon).catch(function() {});
+            } else {
+                audio.pause();
+                updateIcon();
+            }
+        });
+
+        updateIcon();
     }
 
 
@@ -522,10 +619,7 @@
         $ele.addClass('original').clone().insertAfter($ele).addClass($newElmClass).removeClass('original');
     }
 
-    // clone home style 1 navigation for sticky menu
-    if ($('.wpo-site-header .navigation').length) {
-        cloneNavForSticyMenu($('.wpo-site-header .navigation'), "sticky-header");
-    }
+    // sticky header clone disabled — it was showing up as a duplicate header on scroll
 
     var lastScrollTop = '';
 
@@ -954,7 +1048,9 @@
 
         preloader();
 
-        autoScrollOnLoad();
+        initInviteCover();
+
+        backgroundMusic();
 
         sortingGallery();
 
@@ -975,10 +1071,6 @@
         toggleBackToTopBtn();
 
         activeMenuItem($(".navigation-holder"));
-
-        if ($(".wpo-site-header").length) {
-            stickyMenu($('.wpo-site-header .navigation'), "sticky-on");
-        }
 
     });
 
