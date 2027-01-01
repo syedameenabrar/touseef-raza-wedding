@@ -285,6 +285,76 @@
 
 
     /*------------------------------------------
+        = AUTO SCROLL AFTER LOAD
+    -------------------------------------------*/
+    function autoScrollOnLoad() {
+        var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (prefersReducedMotion) {
+            return;
+        }
+
+        var rafId = null;
+        var resumeTimer = null;
+        var totalDuration = 18000; // slow, leisurely pace across the full page
+        var initialDistance = document.documentElement.scrollHeight - window.innerHeight;
+        var speed = initialDistance > 0 ? initialDistance / totalDuration : 0; // px per ms, kept constant so resumes feel continuous
+
+        function cancelAutoScroll() {
+            if (rafId) {
+                cancelAnimationFrame(rafId);
+                rafId = null;
+            }
+        }
+
+        function startAutoScroll() {
+            cancelAutoScroll();
+
+            if (speed <= 0) {
+                return;
+            }
+
+            var startY = window.pageYOffset;
+            var startTime = null;
+
+            function step(timestamp) {
+                if (!startTime) {
+                    startTime = timestamp;
+                }
+
+                var endY = document.documentElement.scrollHeight - window.innerHeight;
+                var elapsed = timestamp - startTime;
+                var target = Math.min(startY + speed * elapsed, endY);
+
+                window.scrollTo(0, target);
+
+                if (target < endY) {
+                    rafId = requestAnimationFrame(step);
+                } else {
+                    rafId = null;
+                }
+            }
+
+            rafId = requestAnimationFrame(step);
+        }
+
+        // Any touch/press/wheel pauses the auto-scroll; once the user lifts
+        // their finger (or releases the mouse/wheel) and stays quiet for a
+        // moment, the slow scroll resumes from wherever they left off.
+        function pauseThenResume() {
+            cancelAutoScroll();
+            clearTimeout(resumeTimer);
+            resumeTimer = setTimeout(startAutoScroll, 600);
+        }
+
+        ["wheel", "touchstart", "touchmove", "touchend", "mousedown", "mouseup", "keydown"].forEach(function(evt) {
+            window.addEventListener(evt, pauseThenResume, { passive: true });
+        });
+
+        setTimeout(startAutoScroll, 3000);
+    }
+
+
+    /*------------------------------------------
         = WOW ANIMATION SETTING
     -------------------------------------------*/
     var wow = new WOW({
@@ -797,7 +867,7 @@
         = COUNTDOWN CLOCK
     -------------------------------------------*/
     if ($("#clock2").length) {
-        $('#clock2').countdown('2025-01-19 11:30:00', function(event) {
+        $('#clock2').countdown('2027-01-18 22:30:00', function(event) {
             var $this = $(this).html(event.strftime('' +
                 '<div class="box"><div><div class="time">%S</div> <span>Secs</span> </div></div>' +
                '<div class="box"><div><div class="time">%M</div> <span>Mins</span> </div></div>' +
@@ -883,6 +953,8 @@
     $(window).on('load', function() {
 
         preloader();
+
+        autoScrollOnLoad();
 
         sortingGallery();
 
